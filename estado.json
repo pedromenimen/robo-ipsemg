@@ -1,0 +1,31 @@
+{
+  "buscas_avisadas": [
+    "Dermatologia (Dra. Viviani)",
+    "Endocrinologia"
+  ],
+  "chat_id": "5179265940",
+  "consulta_agendada": false,
+  "falhas_seguidas": 0,
+  "iniciado": true,
+  "pausado": false,
+  "ultima_busca_ok": "03/12/2026 10:42",
+  "ultima_marcacao": {
+    "apareceu_na_lista": true,
+    "quando": "30/11/2026 22:22"
+  },
+  "ultimo_erro": "30/11/2026 21:57 — Opção 'BELO HORIZONTE - GERENCIA ODONTOLOGICA' não existe em 'Local de Atendimento'. Opções: ['BELO\\xa0HORIZONTE\\xa0-\\xa0GERENCIA\\xa0ODONTOLOGICA', 'CONTAGEM\\xa0-\\xa0ODON', 'JUIZ\\xa0DE\\xa0FORA\\xa0-\\xa0ODON']",
+  "vagas": {
+    "Dentística (odonto)": [
+      [
+        "10/12/2026 07:30",
+        "DIVINA ELIUDE DE FREITAS NUNES",
+        "ODONTOLOGIA CLINICA / DENTISTICA SIMPLIFICADA (18 A 34)",
+        "BELO HORIZONTE - GERENCIA ODONTOLOGICA - AV. DOS ANDRADAS, 367 CENTRO 4º ANDAR",
+        "CONSULTA",
+        ""
+      ]
+    ],
+    "Dermatologia (Dra. Viviani)": [],
+    "Endocrinologia": []
+  }
+}

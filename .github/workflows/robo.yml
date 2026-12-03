@@ -1,0 +1,82 @@
+name: Robo Ipsemg
+
+# Repositório público: Actions grátis e sem limite de minutos.
+# Roda a cada 15 min; com consulta marcada em todas as buscas, só confere de 6 em 6 h (decidir.py).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      origem:
+        description: "cron = respeita o modo 6 h; manual = roda sempre"
+        default: manual
+  push:
+    branches: [main]
+    paths:
+      - "robo.py"
+      - "requirements.txt"
+      - ".github/workflows/robo.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robo-ipsemg
+  cancel-in-progress: false
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Imagem oficial do Playwright: já vem com Chromium e dependências (roda mais rápido)
+    container: mcr.microsoft.com/playwright/python:v1.49.1-noble
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Instalar git
+        run: command -v git || (apt-get update -qq && apt-get install -y -qq git >/dev/null)
+
+      - uses: actions/checkout@v4
+
+      - name: Decidir se roda agora
+        id: decidir
+        env:
+          ORIGEM: ${{ github.event_name == 'schedule' && 'cron' || inputs.origem || 'manual' }}
+        run: python decidir.py >> "$GITHUB_OUTPUT"
+
+      - name: Instalar dependências
+        if: steps.decidir.outputs.rodar == 'sim'
+        run: pip install --break-system-packages -q -r requirements.txt
+
+      - name: Procurar vagas
+        if: steps.decidir.outputs.rodar == 'sim'
+        id: robo
+        continue-on-error: true
+        env:
+          IPSEMG_MATRICULA: ${{ secrets.IPSEMG_MATRICULA }}
+          IPSEMG_DV: ${{ secrets.IPSEMG_DV }}
+          IPSEMG_SENHA: ${{ secrets.IPSEMG_SENHA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p log
+          set -o pipefail
+          python robo.py 2>&1 | tee log/saida.txt
+
+      - name: Salvar estado
+        if: steps.decidir.outputs.rodar == 'sim'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "robo-ipsemg"
+          git config user.email "robo-ipsemg@users.noreply.github.com"
+          # Repositório público: só o estado vai para o repo (prints e logs não)
+          git add estado.json || true
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -m "Atualiza estado [skip ci]"
+          git pull --rebase -X ours origin main || true
+          git push
+
+      - name: Falhar se o robô falhou
+        if: steps.robo.outcome == 'failure'
+        run: exit 1
