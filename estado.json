@@ -5,7 +5,7 @@
   ],
   "chat_id": "5179265940",
   "consulta_agendada": false,
-  "falhas_seguidas": 0,
+  "falhas_seguidas": 1,
   "iniciado": true,
   "pausado": false,
   "ultima_busca_ok": "04/12/2026 13:45",
@@ -13,7 +13,7 @@
     "apareceu_na_lista": true,
     "quando": "30/11/2026 22:22"
   },
-  "ultimo_erro": "04/12/2026 10:51 — Page.goto: Timeout 120000ms exceeded.\nCall log:\n  - navigating to \"http://agendamentoonline.ipsemg.mg.gov.br/giwc-frontend/br/gov/prodemge/ipsemg/giwc/visao/seguranca/login.zul\", waiting until \"domcontentloaded\"\n",
+  "ultimo_erro": "04/12/2026 14:47 — Opção 'VIVIANI MARIA VIANA GERKEN FIGUEIREDO' não existe em 'Profissional'. Opções: ['AQUILA\\xa0LACERDA\\xa0PEROBA\\xa0ZOCCARATO', 'LUCIANO\\xa0JOSE\\xa0DE\\xa0OLIVEIRA', 'VIVIANI\\xa0MARIA\\xa0VIANA\\xa0GERKEN\\xa0FIGUEIREDO', 'YARGOS\\xa0RODRIGUES\\xa0MENEZES']",
   "vagas": {
     "Dentística (odonto)": [
       [
