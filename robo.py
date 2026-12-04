@@ -99,17 +99,22 @@ def telegram_chat_id(token, estado):
     )
 
 
-def telegram(texto, estado):
+ENVIADAS = 0  # mensagens enviadas nesta rodada
+
+
+def telegram(texto, estado, silenciosa=False):
     """Envia mensagem; nunca derruba o robô. Retorna True se enviou."""
+    global ENVIADAS
     try:
-        _telegram(texto, estado)
+        _telegram(texto, estado, silenciosa)
+        ENVIADAS += 1
         return True
     except Exception as e:
         log(f"Falha no Telegram: {e}")
         return False
 
 
-def _telegram(texto, estado):
+def _telegram(texto, estado, silenciosa=False):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     cid = telegram_chat_id(token, estado)
     r = requests.post(
@@ -119,6 +124,7 @@ def _telegram(texto, estado):
             "text": texto,
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
+            "disable_notification": silenciosa,
         },
         timeout=20,
     )
@@ -447,7 +453,7 @@ def main():
             f"• {n}: " + ("consulta já marcada" if n in agendadas else
                          'sem vaga' if not vagas[n] else str(len(vagas[n])) + ' vaga(s)') for n in nomes
         )
-        if telegram(f"🤖 <b>Robô Ipsemg ativo!</b> Checando a cada 15 min:\n{resumo}", estado):
+        if telegram(f"🤖 <b>Robô Ipsemg ativo!</b> Checando de hora em hora:\n{resumo}", estado):
             estado["buscas_avisadas"] = nomes
     estado["iniciado"] = True
 
@@ -467,7 +473,15 @@ def main():
         vistas[nome] = lista
 
     estado["vagas"] = vistas
-    # Usado por ajustar_frequencia.py: com consulta marcada o robô roda a cada 6 h
+
+    # Sinal de vida: se nada foi avisado nesta rodada, manda um resumo sem som
+    if ENVIADAS == 0:
+        resumo = " · ".join(
+            f"{n}: " + ("consulta marcada" if n in agendadas else
+                        "sem vaga" if not vagas.get(n) else f"{len(vagas[n])} vaga(s), já avisada(s)")
+            for n in nomes)
+        telegram(f"✅ {agora()} — robô rodou ok.\n{html.escape(resumo)}", estado, silenciosa=True)
+
     # Modo lento só quando TODAS as buscas já têm consulta marcada
     estado["consulta_agendada"] = all(
         n in agendadas or (n in marcadas and marcadas[n]["confirmada"]) for n in nomes)
