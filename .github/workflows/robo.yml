@@ -4,7 +4,7 @@ name: Robo Ipsemg
 # Roda a cada 15 min; com consulta marcada em todas as buscas, só confere de 6 em 6 h (decidir.py).
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "4-59/15 * * * *"   # :04, :19, :34, :49 (evita a virada da hora, que o GitHub atrasa/descarta)
   workflow_dispatch:
     inputs:
       origem:
