@@ -132,6 +132,38 @@ def _telegram(texto, estado, silenciosa=False):
     log("Mensagem enviada no Telegram.")
 
 
+def telegram_prints(legenda, estado, silenciosa=False):
+    """Manda os prints das telas de busca (tela_*.png) num álbum, com a legenda no 1º.
+    Se não houver print ou o envio falhar, manda só o texto. Retorna True se enviou algo."""
+    global ENVIADAS
+    prints = sorted(PASTA_LOG.glob("tela_*.png"))[:10]
+    if prints:
+        try:
+            token = os.environ["TELEGRAM_BOT_TOKEN"]
+            cid = telegram_chat_id(token, estado)
+            media, arquivos = [], {}
+            for i, arq in enumerate(prints):
+                item = {"type": "photo", "media": f"attach://f{i}"}
+                if i == 0:
+                    item.update(caption=legenda, parse_mode="HTML")
+                media.append(item)
+                arquivos[f"f{i}"] = (arq.name, arq.read_bytes(), "image/png")
+            r = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMediaGroup",
+                data={"chat_id": cid, "media": json.dumps(media),
+                      "disable_notification": json.dumps(silenciosa)},
+                files=arquivos,
+                timeout=60,
+            )
+            r.raise_for_status()
+            ENVIADAS += 1
+            log(f"Mensagem enviada no Telegram com {len(prints)} print(s).")
+            return True
+        except Exception as e:
+            log(f"Falha ao mandar prints ({e}); mando só o texto.")
+    return telegram(legenda, estado, silenciosa)
+
+
 # ---------------------------------------------------------------- site (ZK)
 JS_COMBO_DO_ROTULO = """(rotulo) => {
   const vis = e => e && e.offsetParent !== null;
@@ -480,7 +512,7 @@ def main():
             f"{n}: " + ("consulta marcada" if n in agendadas else
                         "sem vaga" if not vagas.get(n) else f"{len(vagas[n])} vaga(s), já avisada(s)")
             for n in nomes)
-        telegram(f"✅ {agora()} — robô rodou ok.\n{html.escape(resumo)}", estado, silenciosa=True)
+        telegram_prints(f"✅ {agora()} — robô rodou ok.\n{html.escape(resumo)}", estado, silenciosa=True)
 
     # Modo lento só quando TODAS as buscas já têm consulta marcada
     estado["consulta_agendada"] = all(
