@@ -227,6 +227,42 @@ def escolher(page, rotulo, texto):
     log(f"{rotulo}: {texto}")
 
 
+JS_OPACIDADE_AVISO = r"""(texto) => {
+  // Opacidade real do aviso (toast): a do próprio elemento vezes a de todos os pais
+  let alvo = null;
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.offsetParent === null || !el.innerText || !el.innerText.includes(texto)) continue;
+    alvo = el;  // o último que contém o texto é o mais interno
+  }
+  if (!alvo) return 0;
+  let op = 1;
+  for (let el = alvo; el && el.nodeType === 1; el = el.parentElement) {
+    const st = getComputedStyle(el);
+    if (st.visibility === 'hidden' || st.display === 'none') return 0;
+    op *= parseFloat(st.opacity || '1');
+  }
+  return op;
+}"""
+
+
+def esperar_aviso_visivel(page, texto, limite=6):
+    """Espera o toast terminar a animação de entrada (opacidade ~1) antes do print."""
+    fim = time.time() + limite
+    melhor = 0
+    while time.time() < fim:
+        try:
+            op = page.evaluate(JS_OPACIDADE_AVISO, texto)
+        except Exception:
+            op = 0
+        if op >= 0.98:
+            time.sleep(0.2)  # folga para terminar de pintar
+            return
+        if op < melhor - 0.05:
+            return  # já está sumindo: tira o print agora, antes que desapareça
+        melhor = max(melhor, op)
+        time.sleep(0.1)
+
+
 def fazer_busca(page, busca):
     """Abre a tela da busca a partir da página inicial, preenche e pesquisa."""
     page.goto(URL_SITE, wait_until="domcontentloaded", timeout=120000)
@@ -255,6 +291,7 @@ def fazer_busca(page, busca):
         if linhas:
             return linhas
         if "Não há vagas" in corpo:
+            esperar_aviso_visivel(page, "Não há vagas")
             return []
         time.sleep(0.5)
     try:
