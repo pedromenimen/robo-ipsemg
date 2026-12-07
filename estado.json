@@ -5,11 +5,11 @@
   ],
   "chat_id": "5179265940",
   "consulta_agendada": false,
-  "erro_avisado": true,
-  "falhas_seguidas": 12,
+  "erro_avisado": false,
+  "falhas_seguidas": 0,
   "iniciado": true,
   "pausado": false,
-  "ultima_busca_ok": "07/12/2026 07:46",
+  "ultima_busca_ok": "07/12/2026 19:44",
   "ultima_marcacao": {
     "apareceu_na_lista": true,
     "quando": "30/11/2026 22:22"
