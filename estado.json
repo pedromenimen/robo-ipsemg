@@ -5,8 +5,8 @@
   ],
   "chat_id": "5179265940",
   "consulta_agendada": false,
-  "erro_avisado": false,
-  "falhas_seguidas": 2,
+  "erro_avisado": true,
+  "falhas_seguidas": 3,
   "iniciado": true,
   "pausado": false,
   "ultima_busca_ok": "09/12/2026 09:47",
@@ -14,7 +14,7 @@
     "apareceu_na_lista": true,
     "quando": "30/11/2026 22:22"
   },
-  "ultimo_erro": "09/12/2026 11:46 — Tela de consultas agendadas não carregou.",
+  "ultimo_erro": "09/12/2026 12:47 — Tela de consultas agendadas não carregou.",
   "vagas": {
     "Dentística (odonto)": [
       [
