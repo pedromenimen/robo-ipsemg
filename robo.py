@@ -450,6 +450,10 @@ def formatar_vagas(vagas):
 
 
 def main():
+    if (RAIZ / "explorar.flag").exists():  # exploração temporária
+        import explorar
+        explorar.main()
+        return
     estado = ler_estado()
     estado.setdefault("falhas_seguidas", 0)
 
