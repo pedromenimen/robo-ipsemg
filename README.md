@@ -1,6 +1,7 @@
 # Robô Ipsemg
 
 Checa o Agendamento Online do Ipsemg (buscas configuradas em `BUSCAS` no `robo.py`):
+- Cirurgia odontológica — Gerência Odontológica BH (qualquer profissional)
 - Dermatologia — Dra. Viviani Maria Viana Gerken Figueiredo — CEM BH
 - Endocrinologia — CEM BH (qualquer profissional)
 

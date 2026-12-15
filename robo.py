@@ -24,6 +24,15 @@ from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 # ---------------------------------------------------------------- configuração
 BUSCAS = [
     {
+        "nome": "Cirurgia odontológica",
+        "menu": "Marcar Consulta Odontológica",
+        "campos": {
+            "Local de Atendimento": "BELO HORIZONTE - GERENCIA ODONTOLOGICA",
+            "Especialidade": "CIRURGIA ODONTOLOGICA",
+            "Subespecialidade": "CIRURGIA ODONTOLOGICA / ESTOMATOLOGIA",
+        },
+    },
+    {
         "nome": "Dermatologia (Dra. Viviani)",
         "menu": "Marcar Consulta Médica",
         "campos": {
@@ -450,12 +459,6 @@ def formatar_vagas(vagas):
 
 
 def main():
-    if (RAIZ / "explorar.flag").exists():  # exploração temporária
-        import explorar
-        try:
-            explorar.main()
-        except Exception as e:
-            log(f"Exploração falhou: {str(e)[:200]}")
     estado = ler_estado()
     estado.setdefault("falhas_seguidas", 0)
 
