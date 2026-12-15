@@ -59,34 +59,31 @@ def abrir(page, menu):
     esperar_zk(page, 2)
 
 
+def cid_de(page, rotulo):
+    return page.evaluate(robo.JS_COMBO_DO_ROTULO, rotulo)
+
+
 def explorar_menu(page, menu):
+    """Lista Local -> Especialidade -> Subespecialidade/Profissional. Nunca loga o combo Beneficiário."""
     log(f"=== MENU: {menu}")
     abrir(page, menu)
-    combos = page.evaluate(JS_COMBOS)
-    log(f"combos: {[r for _, r in combos]}")
-    if not combos:
-        log(f"textos: {[t for t in page.evaluate(JS_TEXTOS) if PALAVRAS.search(t)]}")
-        return
-    cid0, rot0 = combos[0]
-    locais = opcoes(page, cid0)
-    log(f"{rot0}: {locais}")
+    combos = [r for _, r in page.evaluate(JS_COMBOS)]
+    log(f"combos: {combos}")
+    locais = opcoes(page, cid_de(page, "Local de Atendimento"))
+    log(f"Local de Atendimento: {locais}")
     for local in [l for l in locais if "BELO HORIZONTE" in l.upper()][:6]:
         abrir(page, menu)
-        cid0 = page.evaluate(JS_COMBOS)[0][0]
-        escolher_id(page, cid0, local)
-        combos = page.evaluate(JS_COMBOS)
-        if len(combos) < 2:
-            continue
-        cid1, rot1 = combos[1]
-        esps = opcoes(page, cid1)
-        log(f"  [{local}] {rot1}: {esps}")
+        escolher_id(page, cid_de(page, "Local de Atendimento"), local)
+        esps = opcoes(page, cid_de(page, "Especialidade"))
+        log(f"  [{local}] Especialidade: {esps}")
         for esp in [e for e in esps if re.search(r"cirurg|radio|imagem|raio", e, re.I)][:4]:
             abrir(page, menu)
-            escolher_id(page, page.evaluate(JS_COMBOS)[0][0], local)
-            escolher_id(page, page.evaluate(JS_COMBOS)[1][0], esp)
-            combos = page.evaluate(JS_COMBOS)
-            for cid, rot in combos[2:]:
-                log(f"    [{esp}] {rot}: {opcoes(page, cid)}")
+            escolher_id(page, cid_de(page, "Local de Atendimento"), local)
+            escolher_id(page, cid_de(page, "Especialidade"), esp)
+            for rot in ("Subespecialidade", "Profissional"):
+                cid = cid_de(page, rot)
+                if cid:
+                    log(f"    [{esp}] {rot}: {opcoes(page, cid)}")
 
 
 def main():
@@ -108,9 +105,7 @@ def main():
         esperar_zk(page, 2)
         textos = [t for t in page.evaluate(JS_TEXTOS) if PALAVRAS.search(t)]
         log(f"MENUS: {textos}")
-        menus = [t for t in textos if re.match(r"(marcar|agendar|consultar|rede)", t, re.I)
-                 and "Consulta Médica" not in t and "Cancelar" not in t]
-        for menu in menus[:5]:
+        for menu in ["Marcar Consulta Odontológica", "Marcar Consulta Médica"]:
             try:
                 explorar_menu(page, menu)
             except Exception as e:
