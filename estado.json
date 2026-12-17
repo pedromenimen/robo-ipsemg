@@ -7,7 +7,7 @@
   "chat_id": "5179265940",
   "consulta_agendada": false,
   "erro_avisado": false,
-  "falhas_seguidas": 0,
+  "falhas_seguidas": 1,
   "iniciado": true,
   "pausado": false,
   "ultima_busca_ok": "17/12/2026 11:45",
@@ -15,7 +15,7 @@
     "apareceu_na_lista": true,
     "quando": "15/12/2026 17:45"
   },
-  "ultimo_erro": "17/12/2026 10:47 — Page.wait_for_selector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator(\"input[type=password]\") to be visible\n",
+  "ultimo_erro": "17/12/2026 12:49 — Page.goto: Timeout 120000ms exceeded.\nCall log:\n  - navigating to \"http://agendamentoonline.ipsemg.mg.gov.br/giwc-frontend/br/gov/prodemge/ipsemg/giwc/visao/seguranca/login.zul\", waiting until \"domcontentloaded\"\n",
   "vagas": {
     "Cirurgia odontológica": [
       [
